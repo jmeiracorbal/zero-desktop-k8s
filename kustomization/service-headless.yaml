@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: zero-desktop-headless
+  namespace: zero-desktop
+spec:
+  clusterIP: None
+  selector:
+    app: zero-desktop
+  ports:
+  - port: 6080
+    targetPort: 6080
+    name: web

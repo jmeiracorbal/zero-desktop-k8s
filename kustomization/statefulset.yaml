@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: zero-desktop
+  namespace: zero-desktop
+spec:
+  serviceName: zero-desktop-headless
+  replicas: 5
+  selector:
+    matchLabels:
+      app: zero-desktop
+  template:
+    metadata:
+      labels:
+        app: zero-desktop
+    spec:
+      containers:
+      - name: zero-desktop
+        image: ghcr.io/zero-desktop/zero-desktop:latest
+        ports:
+        - containerPort: 6080
+          name: web
+        env:
+        - name: VNC_PASS
+          valueFrom:
+            secretKeyRef:
+              name: zero-desktop-secret
+              key: vnc-password
+        - name: SYSTEM_USER
+          value: "developer"
+        - name: RESOLUTION
+          value: "1920x1080"
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 6080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 6080
+          initialDelaySeconds: 30
+          periodSeconds: 10
